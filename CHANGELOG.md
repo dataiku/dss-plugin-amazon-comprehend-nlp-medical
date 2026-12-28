@@ -6,6 +6,7 @@
 - Makefile cleanup: release_info.json lines removed
 - Updated tags
 - Updated boto3 and tqdm packages
+- Added setuptools<82.0.0 to requirements
 
 ## [Version 1.1.0](https://github.com/dataiku/dss-plugin-amazon-comprehend-nlp-medical/releases/tag/v1.1.0) - 2023-05
 
