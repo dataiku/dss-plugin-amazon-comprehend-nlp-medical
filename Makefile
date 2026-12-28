@@ -14,21 +14,11 @@ plugin:
 
 unit-tests:
 	@echo "[START] Running unit tests..."
-	@( \
-		PYTHON_VERSION=`python3 -V 2>&1 | sed 's/[^0-9]*//g' | cut -c 1,2`; \
-		PYTHON_VERSION_IS_CORRECT=`cat code-env/python/desc.json | python3 -c "import sys, json; print(str($$PYTHON_VERSION) in [x[-2:] for x in json.load(sys.stdin)['acceptedPythonInterpreters']]);"`; \
-		if [ ! $$PYTHON_VERSION_IS_CORRECT ]; then echo "Python version $$PYTHON_VERSION is not in acceptedPythonInterpreters"; exit 1; fi; \
-	)
-	@( \
-		python3 -m venv env/; \
-		source env/bin/activate; \
-		pip3 install --upgrade pip; \
-		pip install --no-cache-dir -r tests/python/requirements.txt; \
-		pip install --no-cache-dir -r code-env/python/spec/requirements.txt; \
-		export PYTHONPATH="$(PYTHONPATH):$(PWD)/python-lib"; \
-                pytest -o junit_family=xunit2 --junitxml=unit.xml tests/python/unit || true; \
-		deactivate; \
-	)
+	@python3 -c 'import json, sys; version = "PYTHON{}{}".format(*sys.version_info[:2]); accepted = json.load(open("code-env/python/desc.json"))["acceptedPythonInterpreters"]; sys.exit(0 if version in accepted else "{} is not in acceptedPythonInterpreters".format(version))'
+	@python3 -m venv env/
+	@env/bin/python -m pip install --upgrade pip
+	@env/bin/python -m pip install --no-cache-dir -r tests/python/requirements.txt -r code-env/python/spec/requirements.txt
+	@PYTHONPATH="$(PYTHONPATH):$(CURDIR)/python-lib" env/bin/python -m pytest -o junit_family=xunit2 --junitxml=unit.xml tests/python/unit
 	@echo "[SUCCESS] Running unit tests: Done!"
 
 integration-tests:
